@@ -60,7 +60,19 @@
     const id = t.dataset.whats || t.dataset.report;
     if (typeof id !== 'string' || id.indexOf('ex') !== 0) return;
     e.stopImmediatePropagation(); e.preventDefault();
-    toast(t.dataset.whats ? 'Este é um anúncio de exemplo. Publique o seu para receber contatos de verdade!' : 'Este anúncio é de exemplo.');
+    if (!t.dataset.whats) return toast('Este anúncio é de exemplo.');
+    const p = S.posts.find(x => x.id === id) || {}, nm = p.seller || 'Vizinho';
+    const old = document.getElementById('exchat'); if (old) old.remove();
+    const o = document.createElement('div'); o.id = 'exchat';
+    o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,46,107,.55);display:flex;align-items:flex-end;justify-content:center';
+    o.innerHTML = `<div style="background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:16px;font-family:inherit;color:#12263F">
+      <b style="font-size:16px">💬 Conversa com ${esc(nm)}</b><small style="display:block;color:#6B7280;margin:2px 0 10px">Simulação: assim funciona com um anúncio real</small>
+      <div style="background:#E8F0FE;border-radius:14px;padding:10px 12px;margin:6px 0 6px 40px">Oi ${esc(nm)}! Ainda está disponível? «${esc(p.title || '')}»</div>
+      <div style="background:#D9F6E5;border-radius:14px;padding:10px 12px;margin:6px 40px 6px 0">Oi! Está sim 😊 Pode passar aqui hoje à tarde? Moro no mesmo condomínio.</div>
+      <button id="exchat-new" style="width:100%;height:46px;border-radius:12px;background:#0F2E6B;color:#fff;font-weight:700;margin-top:10px">Publicar o meu anúncio</button>
+      <button id="exchat-x" style="width:100%;height:40px;margin-top:6px;color:#0F2E6B;background:none">Fechar</button></div>`;
+    document.body.appendChild(o);
+    o.addEventListener('click', ev => { if (ev.target.id === 'exchat-new') { o.remove(); const b = document.querySelector('[data-new]'); if (b) b.click(); } else if (ev.target === o || ev.target.id === 'exchat-x') o.remove(); });
   }, true);
   const _cardEx = window.card;
   window.card = function (p) { let h = _cardEx(p); return p && p.example ? h.replace('<div class="bot">', '<div class="exbadge">Exemplo</div><div class="bot">') : h; };

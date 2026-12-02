@@ -66,9 +66,9 @@
     const o = document.createElement('div'); o.id = 'exchat';
     o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,46,107,.55);display:flex;align-items:flex-end;justify-content:center';
     o.innerHTML = `<div style="background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:16px;font-family:inherit;color:#12263F">
-      <b style="font-size:16px">💬 Conversa com ${esc(nm)}</b><small style="display:block;color:#6B7280;margin:2px 0 10px">Simulação: assim funciona com um anúncio real</small>
+      <b style="font-size:16px">💬 Conversa com ${esc(nm)}</b><small style="display:block;color:#6B7280;margin:2px 0 10px">Anúncio de exemplo (fictício)</small>
       <div style="background:#E8F0FE;border-radius:14px;padding:10px 12px;margin:6px 0 6px 40px">Oi ${esc(nm)}! Ainda está disponível? «${esc(p.title || '')}»</div>
-      <div style="background:#D9F6E5;border-radius:14px;padding:10px 12px;margin:6px 40px 6px 0">Oi! Está sim 😊 Pode passar aqui hoje à tarde? Moro no mesmo condomínio.</div>
+      <div style="background:#D9F6E5;border-radius:14px;padding:10px 12px;margin:6px 40px 6px 0">${esc(({venda:'Oi! Esse já foi vendido, desculpa, esqueci de finalizar o anúncio 😅',doacao:'Oi! Essa doação já foi retirada, desculpa, esqueci de finalizar o anúncio 😅',achado:'Oi! Já devolvi ao dono, desculpa, esqueci de finalizar o anúncio 😅'})[p.type] || 'Oi! Isso já foi resolvido, desculpa, esqueci de finalizar o anúncio 😅')}</div>
       <button id="exchat-new" style="width:100%;height:46px;border-radius:12px;background:#0F2E6B;color:#fff;font-weight:700;margin-top:10px">Publicar o meu anúncio</button>
       <button id="exchat-x" style="width:100%;height:40px;margin-top:6px;color:#0F2E6B;background:none">Fechar</button></div>`;
     document.body.appendChild(o);

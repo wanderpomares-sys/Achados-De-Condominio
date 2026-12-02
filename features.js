@@ -55,6 +55,19 @@
     if (!has) { const t = Date.now(), d = Math.floor(t / DAY), pick = EXAMPLES.filter((_, i) => (i + d) % 5 < 3); // rodízio diário: cada dia mostra 12 dos 20 exemplos
       S.posts = S.posts.concat(pick.map(p => ({ ...p, ts: t - p.ago, expiresAt: t + 30 * DAY }))); }
   };
+  const exReply = p => {
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const fim = ['esqueci de finalizar o anúncio', 'esqueci de tirar o anúncio do ar', 'deixei de encerrar o anúncio', 'não lembrei de baixar o anúncio', 'passou batido e não encerrei o anúncio', 'vacilei e não finalizei o anúncio', 'esqueci de marcar como finalizado', 'me esqueci de apagar o anúncio'];
+    const ini = ['Oi!', 'Olá!', 'Opa, tudo bem?', 'Oi, tudo bem?', 'E aí!'];
+    const des = ['desculpa', 'foi mal', 'perdão', 'desculpe a confusão', 'me perdoa', 'sem querer'];
+    const em = ['😅', '🙏', '😬', '🙂', ''];
+    const corpo = {
+      venda: ['Esse já foi vendido', 'Já vendi esse aí', 'Esse já tem dono', 'Acabei de passar pra frente', 'Já saiu, vendi ontem'],
+      doacao: ['Essa doação já foi retirada', 'Já doei, uma vizinha buscou', 'Já foi levado por outro morador', 'Já deu destino, alguém pegou'],
+      achado: ['Já devolvi ao dono', 'O dono já apareceu e retirou', 'Já foi entregue a quem perdeu']
+    }[p.type] || ['Isso já foi resolvido', 'Já se resolveu por aqui', 'Já está tudo certo com isso'];
+    return pick(ini) + ' ' + pick(corpo) + ', ' + pick(des) + ', ' + pick(fim) + ' ' + pick(em);
+  };
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-whats],[data-report]'); if (!t) return;
     const id = t.dataset.whats || t.dataset.report;
@@ -68,7 +81,7 @@
     o.innerHTML = `<div style="background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:16px;font-family:inherit;color:#12263F">
       <b style="font-size:16px">💬 Conversa com ${esc(nm)}</b><small style="display:block;color:#6B7280;margin:2px 0 10px">Anúncio de exemplo (fictício)</small>
       <div style="background:#E8F0FE;border-radius:14px;padding:10px 12px;margin:6px 0 6px 40px">Oi ${esc(nm)}! Ainda está disponível? «${esc(p.title || '')}»</div>
-      <div style="background:#D9F6E5;border-radius:14px;padding:10px 12px;margin:6px 40px 6px 0">${esc(({venda:'Oi! Esse já foi vendido, desculpa, esqueci de finalizar o anúncio 😅',doacao:'Oi! Essa doação já foi retirada, desculpa, esqueci de finalizar o anúncio 😅',achado:'Oi! Já devolvi ao dono, desculpa, esqueci de finalizar o anúncio 😅'})[p.type] || 'Oi! Isso já foi resolvido, desculpa, esqueci de finalizar o anúncio 😅')}</div>
+      <div style="background:#D9F6E5;border-radius:14px;padding:10px 12px;margin:6px 40px 6px 0">${esc(exReply(p))}</div>
       <button id="exchat-new" style="width:100%;height:46px;border-radius:12px;background:#0F2E6B;color:#fff;font-weight:700;margin-top:10px">Publicar o meu anúncio</button>
       <button id="exchat-x" style="width:100%;height:40px;margin-top:6px;color:#0F2E6B;background:none">Fechar</button></div>`;
     document.body.appendChild(o);

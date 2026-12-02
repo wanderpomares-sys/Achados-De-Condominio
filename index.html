@@ -722,7 +722,7 @@ function feed(){
  if(!l.length)out=`<div class="empty"><b>🔎</b>Nada por aqui ainda.<br>Tente outro filtro ou publique o primeiro anúncio!</div>`;
  return `<header class="hdr"><div class="brand"><img src="${LOGO}" alt="Achados"><b>Achados<small>de Condomínios</small></b></div><button class="pill" data-map="${esc(S.user.condo)}">📍 ${esc(S.user.cityShort||'Mogi')} • ${RAD()}km</button></header>
  <section class="top">
-  <div class="greet"><div>Olá, <b>${esc(S.user.name.split(' ')[0])}</b> 👋</div>${S.scope==='pred'?`<span>${esc(short(S.user.condo))}</span><em class="apt">Apto ${esc(S.user.apt)}</em>`:''}</div>
+  <div class="greet"><div>Olá, <b>${esc(S.user.name.split(' ')[0])}</b> 👋</div>${S.scope==='pred'?`<span>${esc(short(S.user.condo))}</span><em class="apt">${S.user.apt&&S.user.apt!=='—'?'Apto '+esc(S.user.apt):''}</em>`:''}</div>
   <div class="search"><span>🔍</span><input id="q" value="${esc(S.q)}" placeholder="Buscar sofá, vaga, feirinha..." autocomplete="off"></div>
   <div class="lab">Onde procurar</div>
   <div class="scopes"><button class="${S.scope==='pred'?'on':''}" data-scope="pred">Meu Condomínio • ${countMy()}</button><button class="${S.scope==='viz'?'on':''}" data-scope="viz">Vizinhos ${RAD()}km • ${countViz()}</button></div>
@@ -748,7 +748,7 @@ function chats(){
 function perfil(){
  const u=S.user;const mine=S.posts.filter(p=>p.mine).length;
  return `<header class="hdr"><div class="brand"><img src="${LOGO}" alt=""><b>Perfil</b></div></header><div class="pad">
- <div class="row2" style="margin-bottom:12px"><div class="av" style="width:48px;height:48px;font-size:18px">${esc(u.name[0]||'?')}</div><div><b style="font-size:16px">${esc(u.name)}</b><small>Apto ${esc(u.apt)} • ${esc(u.condo)}</small></div></div>
+ <div class="row2" style="margin-bottom:12px"><div class="av" style="width:48px;height:48px;font-size:18px">${esc(u.name[0]||'?')}</div><div><b style="font-size:16px">${esc(u.name)}</b><small>${u.apt&&u.apt!=='—'?'Apto '+esc(u.apt)+' • ':''}${esc(u.condo)}</small></div></div>
  <div class="row2" style="display:block"><div class="kv"><span>Dados</span><b>${window.CLOUD_ON?'Nuvem (Firebase)':'Só neste aparelho'}</b></div><div class="kv"><span>Meus anúncios</span><b>${mine}</b></div><div class="kv"><span>Favoritos</span><b>${S.favs.length}</b></div><div class="kv"><span>Interesses enviados</span><b>${S.interests.length}</b></div></div>
  <button class="ghost" data-map="${esc(u.condo)}">🗺️ Ver mapa do meu condomínio</button>
  <button class="ghost" data-condosheet>🏢 Trocar condomínio</button>
@@ -771,12 +771,12 @@ function condoPicker(mode){
   :`<button class="ghost" data-regopen="${mode}">＋ Cadastrar meu condomínio</button>`}`;
 }
 function onboarding(){
- const o=S.onb;const ok=o.name.trim()&&o.apt.trim()&&o.condo;
+ const o=S.onb;const ok=o.name.trim()&&o.condo;
  const list=CONDOS.filter(c=>c[0].toLowerCase().includes(o.q.toLowerCase()));
  return `<div class="onb"><div class="onbhero"><img src="${LOGO}" alt="Achados"><div class="onbname">Achados<span>de Condomínios</span></div><h1>Tudo que rola no seu condomínio e nos vizinhos</h1><p>Venda, doação e achados em um raio de até 20km.</p></div>
  <div class="form" style="padding:0">
   <div><label>Nome</label><input type="text" id="o-name" value="${esc(o.name)}" placeholder="Seu nome"></div>
-  <div><label>Apto</label><input type="text" id="o-apt" value="${esc(o.apt)}" placeholder="Ex.: 204"></div>
+  <div><label>Apto ou casa <small style="color:var(--gray);font-weight:400">(opcional)</small></label><input type="text" id="o-apt" value="${esc(o.apt)}" placeholder="Ex.: 204 ou Casa 12"></div>
   <div><label>Condomínio <small style="color:var(--gray);font-weight:400">(onde você mora)</small></label>
    ${condoPicker('onb')}
   </div>
@@ -955,8 +955,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
  const id=e.target.id;
  if(id==='q'){S.q=e.target.value;render()}
- else if(id==='o-name'){S.onb.name=e.target.value;const b=document.getElementById('o-go');if(b)b.disabled=!(S.onb.name.trim()&&S.onb.apt.trim()&&S.onb.condo)}
- else if(id==='o-apt'){S.onb.apt=e.target.value;const b=document.getElementById('o-go');if(b)b.disabled=!(S.onb.name.trim()&&S.onb.apt.trim()&&S.onb.condo)}
+ else if(id==='o-name'){S.onb.name=e.target.value;const b=document.getElementById('o-go');if(b)b.disabled=!(S.onb.name.trim()&&S.onb.condo)}
+ else if(id==='o-apt'){S.onb.apt=e.target.value;const b=document.getElementById('o-go');if(b)b.disabled=!(S.onb.name.trim()&&S.onb.condo)}
  else if(id==='o-q'){S.onb.q=e.target.value;render()}
  else if(id==='c-q'){S.cq=e.target.value;render()}
  else if(id==='r-name')S.reg.name=e.target.value;
@@ -973,7 +973,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('click',e=>{
  if(e.target.id==='o-go'){
-  const o=S.onb;S.user={id:'u'+now(),name:o.name.trim(),apt:o.apt.trim(),condo:o.condo,cityShort:'Mogi'};scrollTo(0,0);
+  const o=S.onb;S.user={id:'u'+now(),name:o.name.trim(),apt:o.apt.trim()||'—',condo:o.condo,cityShort:'Mogi'};scrollTo(0,0);
   save();render();window.Cloud&&Cloud.saveUser(S.user);
  }
  if(e.target.id==='f-go'){

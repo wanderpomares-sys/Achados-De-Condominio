@@ -442,7 +442,7 @@
     if (!validEmail(o.email) && !/id="o-go" disabled/.test(h)) h = h.replace('id="o-go" ', 'id="o-go" disabled ');
     return h;
   };
-  const refreshGo = () => { const b = $('#o-go'); if (b) b.disabled = !(S.onb.name.trim() && S.onb.apt.trim() && S.onb.condo && validEmail(S.onb.email)); };
+  const refreshGo = () => { const b = $('#o-go'); if (b) b.disabled = !(S.onb.name.trim() && S.onb.condo && validEmail(S.onb.email)); };
 
   /* ---------- validade dos anúncios ---------- */
   function purgeExpired() {

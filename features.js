@@ -52,7 +52,8 @@
     patchCloudEx();
     const has = S.posts.some(p => p.example), real = S.posts.filter(p => !p.example).length;
     if (real >= EX_LIMIT) { if (has) S.posts = S.posts.filter(p => !p.example); return; }
-    if (!has) { const t = Date.now(); S.posts = S.posts.concat(EXAMPLES.map(p => ({ ...p, ts: t - p.ago, expiresAt: t + 30 * DAY }))); }
+    if (!has) { const t = Date.now(), d = Math.floor(t / DAY), pick = EXAMPLES.filter((_, i) => (i + d) % 5 < 3); // rodízio diário: cada dia mostra 12 dos 20 exemplos
+      S.posts = S.posts.concat(pick.map(p => ({ ...p, ts: t - p.ago, expiresAt: t + 30 * DAY }))); }
   };
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-whats],[data-report]'); if (!t) return;
@@ -61,6 +62,8 @@
     e.stopImmediatePropagation(); e.preventDefault();
     toast(t.dataset.whats ? 'Este é um anúncio de exemplo. Publique o seu para receber contatos de verdade!' : 'Este anúncio é de exemplo.');
   }, true);
+  const _cardEx = window.card;
+  window.card = function (p) { let h = _cardEx(p); return p && p.example ? h.replace('<div class="bot">', '<div class="exbadge">Exemplo</div><div class="bot">') : h; };
   const _detailEx = window.detail;
   window.detail = function () {
     let h = _detailEx(); const p = S.posts.find(x => x.id === S.detail);
@@ -71,6 +74,7 @@
   /* ---------- estilos ---------- */
   const st = document.createElement('style');
   st.textContent = `
+  .exbadge{display:inline-block;background:#E5E7EB;color:#374151;font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px;margin:0 0 4px}
   .bub{background:#FFF1C9;border:2px solid #F59E0B;border-radius:18px;padding:12px;margin:10px 0;color:#12263F;box-shadow:0 2px 10px rgba(245,158,11,.25)}
   .bub.here{background:#D9F6E5;border-color:#16A34A;box-shadow:0 2px 10px rgba(22,163,74,.25)}
   .bub>b{display:block;font-size:14px;margin-bottom:6px}

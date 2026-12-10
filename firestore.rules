@@ -46,7 +46,7 @@ service cloud.firestore {
     // Interesses ("Quero"): o usuário cria o seu; só ele lê.
     match /interests/{id} {
       allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
-      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow read, delete: if signedIn() && resource.data.userId == request.auth.uid;
     }
 
     // Condomínios: todos leem; qualquer logado cadastra (endereço obrigatório); só o admin altera/apaga.

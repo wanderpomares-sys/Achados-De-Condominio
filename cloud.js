@@ -212,6 +212,17 @@
       await db.collection('posts').doc(p.id).set(d);
     } catch (e) { undoAdd(p); console.error('[Cloud]', e); if (window.showErr) showErr('Não foi possível publicar o anúncio.', (e && (e.code ? e.code + ': ' : '')) + (e && e.message ? e.message : e)); else fail(e); }
   };
+  // apagar conta: remove anúncios, interesses, respostas e cadastro; depois a conta de acesso
+  C.deleteAccount = async () => {
+    if (!db || !uid) throw new Error('sem conexão');
+    const wipe = async q => { for (;;) { const s = await q.limit(300).get(); if (s.empty) break; const b = db.batch(); s.docs.forEach(d => b.delete(d.ref)); await b.commit(); if (s.size < 300) break; } };
+    await wipe(db.collection('posts').where('sellerUid', '==', uid));
+    try { await wipe(db.collection('interests').where('userId', '==', uid)); } catch (e) {}
+    try { await wipe(db.collection('answers').where('userId', '==', uid)); } catch (e) {}
+    try { await db.collection('planRequests').doc(uid).delete(); } catch (e) {}
+    await db.collection('users').doc(uid).delete();
+    try { await firebase.auth().currentUser.delete(); } catch (e) { try { await firebase.auth().signOut(); } catch (x) {} }
+  };
   C.saveUser = u => {
     if (!db || !uid) return;
     u.id = uid;

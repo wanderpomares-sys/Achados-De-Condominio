@@ -628,7 +628,7 @@
   const reported = () => store.get('reported', []);
   const hiddenFor = p => {
     if (p.mine || isAdminNow()) return false;
-    return reported().includes(p.id) || (p.reportsCount || 0) >= REPORT_LIMIT;
+    return reported().includes(p.id) || (p.sellerUid && store.get('blocked', []).some(b => b.uid === p.sellerUid)) || (p.reportsCount || 0) >= REPORT_LIMIT;
   };
   const isAdminNow = () => !!(window.CLOUD_ON && window.Cloud && Cloud.isAdmin);
   const _detail2 = window.detail;
@@ -799,7 +799,7 @@
   window.feed = function () { return _feedC().replace('Destacar (15s)', `Destacar (${VIDEOS_PER_CREDIT} vídeos)`); };
 
   /* ---------- planos: Gratuito x Anual (R$ 9,90/ano) — limites e pedidos; cobrança por Pix entra com o servidor ---------- */
-  const QUOTA = { free: { ads: 1, boosts: 0 }, anual: { ads: 5, boosts: 1 } };
+  const QUOTA = window.STORE_MODE ? { free: { ads: 9999, boosts: 0 }, anual: { ads: 9999, boosts: 0 } } : { free: { ads: 1, boosts: 0 }, anual: { ads: 5, boosts: 1 } };
   const monthKey = () => new Date().toISOString().slice(0, 7);
   const payLink = () => String(window.PAY_LINK || '');
   const autoPay = () => !!(window.PAY_WORKER && window.CLOUD_ON);
@@ -1931,6 +1931,79 @@
       g.lat = g.lat; placeLookup();
     }
     else if (/^r-(name|end|bairro|cidade)$/.test(id)) { S.reg.matches = null; S.reg.hard = false; S.reg.confirmNew = false; const b = $('.dupbox'); if (b) b.remove(); if (id === 'r-name') searchName(S.reg.name = e.target.value); }
+  });
+
+  /* ---------- MODO LOJA (Google Play): sem planos pagos, patrocinados, vídeos e anúncios ---------- */
+  if (window.STORE_MODE) {
+    window.startReward = function (kind, postId) {
+      if (kind === 'boost' || kind === 'credit') { toast('Destaque não está disponível nesta versão'); return; }
+      const p = S.posts.find(x => x.id === postId);
+      S.reward = { kind, postId, left: 0, msg: p ? msgFor(p) : '' };
+      clearInterval(mem.rw);
+      finishReward(); render();
+    };
+    window.sponsorCard = function () { return ''; };
+    const noVid = s => String(s).replace(/ ?\((15s|\d+ vídeos?)\)/g, '');
+    ['detail', 'feed', 'newPost'].forEach(n => { const o = window[n]; if (typeof o === 'function') window[n] = function () { return noVid(o.apply(this, arguments)); }; });
+    const _perfilStore = window.perfil;
+    window.perfil = function () {
+      return _perfilStore()
+        .replace(/<div class="row2"[^>]*><div class="kv"><span>Destaques disponíveis<\/span>[\s\S]*?<\/div><\/div>/, '')
+        .replace(/<div class="row2" style="display:block;margin-top:12px"><div class="kv"><span>Meu plano<\/span>[\s\S]*?Anunciar meu negócio \(patrocinado\)<\/button><\/div>/, '');
+    };
+  }
+
+  /* ---------- bloquear morador e apagar conta ---------- */
+  const blockedList = () => store.get('blocked', []) || [];
+  const _detailB = window.detail;
+  window.detail = function () {
+    const h = _detailB(); const p = S.posts.find(x => x.id === S.detail);
+    if (!p || p.mine || !p.sellerUid) return h;
+    return h.replace('<button class="ghost rep"', `<button class="ghost rep" data-block="${p.id}" style="margin:0 0 10px">Bloquear este morador</button><button class="ghost rep"`);
+  };
+  const _perfilB = window.perfil;
+  window.perfil = function () {
+    const n = blockedList().length;
+    return _perfilB().replace('<button class="ghost" data-map=', `<button class="ghost" data-blkopen style="margin-top:8px">🚫 Moradores bloqueados (${n})</button><button class="ghost" data-delopen style="margin-top:8px;color:#B42318">🗑️ Apagar minha conta e meus dados</button><button class="ghost" data-map=`);
+  };
+  const blkSheet = () => {
+    const l = blockedList();
+    return `<div class="ov"><div class="sheet" id="blksheet"><div class="handle"></div><button class="close" data-blkclose>✕</button><div class="form"><h2>Moradores bloqueados</h2>
+      ${l.length ? l.map(b => `<div class="row2"><div><b>${esc(b.name || 'Morador')}</b><small>Seus anúncios não aparecem para você.</small></div><button class="ghost" style="width:auto;padding:0 12px;margin:0" data-unblock="${esc(b.uid)}">Desbloquear</button></div>`).join('') : '<div class="cardc"><small>Você não bloqueou ninguém. Para bloquear, abra um anúncio e toque em "Bloquear este morador".</small></div>'}
+    </div></div></div>`;
+  };
+  const delSheet = () => `<div class="ov"><div class="sheet" id="delsheet"><div class="handle"></div><button class="close" data-delclose>✕</button><div class="form"><h2>Apagar minha conta</h2>
+      <div class="cardc"><small>Isto apaga <b>seu cadastro, seus anúncios, suas fotos e seus interesses</b> deste app e do servidor. Não dá para desfazer.</small></div>
+      <button class="cta52" data-delgo style="background:#B42318;margin-top:12px" ${S.delBusy ? 'disabled' : ''}>${S.delBusy ? 'Apagando…' : 'Apagar tudo'}</button>
+      <button class="ghost" data-delclose style="margin-top:8px">Cancelar</button>
+      <p style="text-align:center;margin:12px 0 0"><small><a href="excluir-conta.html" target="_blank" rel="noopener">Como pedir a exclusão pelo site ou por e-mail</a></small></p></div></div></div>`;
+  const _renderX = window.render;
+  window.render = function () {
+    _renderX();
+    const r = document.getElementById('root'); if (!r) return;
+    if (S.blkOpen) r.insertAdjacentHTML('beforeend', blkSheet());
+    if (S.delOpen) r.insertAdjacentHTML('beforeend', delSheet());
+  };
+  document.addEventListener('click', async e => {
+    const t = e.target.closest('[data-block],[data-unblock],[data-blkopen],[data-blkclose],[data-delopen],[data-delclose],[data-delgo]'); if (!t) return;
+    const d = t.dataset;
+    if (d.block) {
+      const p = S.posts.find(x => x.id === d.block); if (!p || !p.sellerUid) return;
+      const l = blockedList(); if (!l.some(b => b.uid === p.sellerUid)) { l.push({ uid: p.sellerUid, name: p.seller || 'Morador' }); store.set('blocked', l); }
+      S.detail = null; toast('Morador bloqueado. Os anúncios dele não aparecem mais.'); return render();
+    }
+    if (d.unblock) { store.set('blocked', blockedList().filter(b => b.uid !== d.unblock)); return render(); }
+    if (t.hasAttribute('data-blkopen')) { S.blkOpen = true; return render(); }
+    if (t.hasAttribute('data-blkclose')) { S.blkOpen = false; return render(); }
+    if (t.hasAttribute('data-delopen')) { S.delOpen = true; S.delBusy = false; return render(); }
+    if (t.hasAttribute('data-delclose')) { S.delOpen = false; return render(); }
+    if (t.hasAttribute('data-delgo')) {
+      if (S.delBusy) return; S.delBusy = true; render();
+      try { if (window.CLOUD_ON && window.Cloud && Cloud.deleteAccount) await Cloud.deleteAccount(); }
+      catch (x) { S.delBusy = false; S.delOpen = false; render(); toast('Não foi possível apagar agora. Tente de novo em instantes.'); return; }
+      try { Object.keys(localStorage).forEach(k => { if (k.indexOf('achados_') === 0 || k === 'condoCache') localStorage.removeItem(k); }); } catch (x) {}
+      location.reload();
+    }
   });
   resetReg('onb');
   if (S.onb && S.onb.email == null) S.onb.email = '';

@@ -448,9 +448,11 @@ html .sponsor .quero,html[data-theme=dark] .sponsor .quero,html[data-theme=dark]
 html[data-theme=dark] .sponsor .quero,html[data-theme=dark] .layout .sponsor .quero{color:#FFB020!important;border-color:rgba(255,176,32,.6)!important}
 </style>
 <script src="firebase-config.js"></script>
+<script>(function(){try{var s=/[?&]app=play/.test(location.search)||document.referrer.indexOf('android-app://')===0;if(s)sessionStorage.setItem('storeMode','1');window.STORE_MODE=sessionStorage.getItem('storeMode')==='1'}catch(e){window.STORE_MODE=false}if(window.STORE_MODE)document.documentElement.classList.add('store')})();</script>
 <script>window.DEMO=/[?&]demo(=|&|$)/.test(location.search);window.CLOUD_ON=!window.DEMO&&!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey);if(window.DEMO)document.documentElement.className+=' demo'</script>
 <style>.demo [data-adminopen]{display:none!important}</style>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0016959676386450" crossorigin="anonymous"></script>
+<script>if(!window.STORE_MODE){var a=document.createElement('script');a.async=true;a.crossOrigin='anonymous';a.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0016959676386450';document.head.appendChild(a)}</script>
+<style>html.store .promo,html.store .card.sponsor,html.store [data-plans],html.store [data-spnew],html.store [data-boostpromo]{display:none!important}</style>
 </head>
 <body>
 <div id="root"></div>

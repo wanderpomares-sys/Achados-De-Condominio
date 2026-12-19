@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.achadosdecondominios.app",
+      "sha256_cert_fingerprints": [
+        "34:2E:83:32:72:21:DB:C6:A5:BC:A4:D9:E1:E5:4E:10:C2:B3:3C:A5:86:F0:86:A1:02:45:13:94:65:17:16:5F",
+        "DA:37:10:7B:2C:0E:BD:8E:21:F9:65:D4:E8:0C:CB:E2:8D:03:FF:13:1E:8E:6F:3B:8D:8C:90:36:95:85:2B:B5"
+      ]
+    }
+  }
+]

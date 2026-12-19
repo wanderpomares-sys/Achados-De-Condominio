@@ -1042,6 +1042,22 @@
     S.user.whats = waNum(S.user.whats); save();
   }, true);
 
+  /* ---------- aceite dos termos antes do primeiro anúncio (exigência da Google Play para conteúdo de usuários) ---------- */
+  const termsOk = () => !!store.get('termsOk', false);
+  const _newPostT = window.newPost;
+  window.newPost = function () {
+    const h = _newPostT();
+    if (termsOk()) return h;
+    const link = window.STORE_MODE ? 'sobre.html?app=play#termos' : 'sobre.html#termos';
+    return h.replace('<button class="cta52" id="f-go"', `<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:4px 0 8px"><input type="checkbox" id="f-terms" style="width:22px;height:22px;flex:none;margin-top:1px"><span>Li e aceito os <a href="${link}" target="_blank" rel="noopener">termos de uso</a>. Não vou anunciar nada ilegal, perigoso, enganoso, sexual ou ofensivo, e sei que anúncios assim são removidos e a conta pode ser bloqueada.</span></label><button class="cta52" id="f-go"`);
+  };
+  document.addEventListener('click', e => {
+    const t = e.target.closest('#f-go'); if (!t || termsOk()) return;
+    const c = document.getElementById('f-terms');
+    if (!c || !c.checked) { e.stopImmediatePropagation(); e.preventDefault(); toast('Para publicar, aceite os termos de uso'); return; }
+    store.set('termsOk', Date.now());
+  }, true);
+
   /* ---------- entrar com Google (opcional): recupera cadastro e anúncios em qualquer aparelho ---------- */
   const _onbG = window.onboarding;
   window.onboarding = function () {
@@ -1347,9 +1363,9 @@
   function safeSheet() {
     return `<div class="ov" data-safeclose><div class="sheet" id="safesheet"><div class="handle"></div><button class="close" data-safeclose>✕</button><div class="form"><h2>Segurança e termos</h2>
       <div class="cardc"><b>Ao comprar ou vender</b><br><small>• Combine a entrega <b>pessoalmente</b>, dentro do condomínio.<br>• <b>Não pague antecipado</b> nem faça Pix para "reservar" um item.<br>• Confira o item antes de pagar.<br>• Nunca envie códigos recebidos por SMS, senhas ou fotos de documentos.<br>• Desconfie de preço bom demais, pressa e histórias complicadas.<br>• Algo estranho? Use <b>Denunciar anúncio</b>.</small></div>
-      <div class="cardc"><b>Cobranças do Achados</b><br><small>O Achados só cobra (plano anual, destaque e patrocinado) <b>dentro do app</b>, pelo botão <b>Pagar</b>, em um pagamento do Mercado Pago aberto a partir do app. <b>Não cobramos por WhatsApp, e-mail, ligação ou mensagem</b>, e nunca pedimos senha ou código. Endereço oficial: <b>achadosdecondominios.com.br</b>. Se alguém cobrar em nosso nome fora do app, é golpe.</small></div>
+      ${window.STORE_MODE ? `<div class="cardc"><b>Em nome do Achados</b><br><small>O Achados <b>nunca pede pagamento, senha ou código</b> por WhatsApp, e-mail, ligação ou mensagem. Endereço oficial: <b>achadosdecondominios.com.br</b>. Se alguém pedir em nosso nome, é golpe.</small></div>` : `<div class="cardc"><b>Cobranças do Achados</b><br><small>O Achados só cobra (plano anual, destaque e patrocinado) <b>dentro do app</b>, pelo botão <b>Pagar</b>, em um pagamento do Mercado Pago aberto a partir do app. <b>Não cobramos por WhatsApp, e-mail, ligação ou mensagem</b>, e nunca pedimos senha ou código. Endereço oficial: <b>achadosdecondominios.com.br</b>. Se alguém cobrar em nosso nome fora do app, é golpe.</small></div>`}
       <div class="cardc"><b>Avisos importantes</b><br><small>O Achados é um mural entre vizinhos. Ele <b>não participa, não intermedia e não garante</b> nenhuma negociação, entrega, pagamento ou aviso publicado. Cada usuário é responsável pelo que anuncia e pelo que combina. Avisos de síndico ou administração publicados por moradores <b>não são oficiais</b>: confirme com a administração do condomínio. Anúncios proibidos ou enganosos podem ser removidos.</small></div>
-      <p style="text-align:center;margin:8px 0 0"><a href="sobre.html" target="_blank" rel="noopener">Sobre o app, termos completos e política de privacidade</a></p>
+      <p style="text-align:center;margin:8px 0 0"><a href="${window.STORE_MODE ? 'sobre.html?app=play' : 'sobre.html'}" target="_blank" rel="noopener">Sobre o app, termos completos e política de privacidade</a></p>
     </div></div></div>`;
   }
   const _detailS = window.detail;
@@ -1362,7 +1378,7 @@
   const _perfilS = window.perfil;
   window.perfil = function () { return _perfilS().replace('<button class="ghost" data-map=', '<button class="ghost" data-safe style="margin-top:8px">🛡️ Segurança e termos</button><button class="ghost" data-map='); };
   const _onbS = window.onboarding;
-  window.onboarding = function () { return _onbS().replace('<button class="cta48" id="o-go"', '<small style="display:block;text-align:center;color:var(--gray);margin:0 0 8px">Ao entrar, você concorda com as regras do app. <button class="lk" data-safe style="color:var(--red,#0F2E6B);background:none;border:0;padding:0;font:inherit;text-decoration:underline">Segurança e termos</button> · <a href="sobre.html" target="_blank" rel="noopener" style="color:inherit">Sobre e privacidade</a></small><button class="cta48" id="o-go"'); };
+  window.onboarding = function () { return _onbS().replace('<button class="cta48" id="o-go"', '<small style="display:block;text-align:center;color:var(--gray);margin:0 0 8px">Ao entrar, você concorda com as regras do app. <button class="lk" data-safe style="color:var(--red,#0F2E6B);background:none;border:0;padding:0;font:inherit;text-decoration:underline">Segurança e termos</button> · <a href="' + (window.STORE_MODE ? 'sobre.html?app=play' : 'sobre.html') + '" target="_blank" rel="noopener" style="color:inherit">Sobre e privacidade</a></small><button class="cta48" id="o-go"'); };
   const _newPostS = window.newPost;
   window.newPost = function () { return _newPostS().replace('<button class="cta52" id="f-go"', '<small style="color:var(--gray);font-size:13px">Não peça nem aceite pagamento antecipado. Combine a entrega pessoalmente.</small>\n  <button class="cta52" id="f-go"'); };
   document.addEventListener('click', e => {
@@ -1976,7 +1992,7 @@
       <div class="cardc"><small>Isto apaga <b>seu cadastro, seus anúncios, suas fotos e seus interesses</b> deste app e do servidor. Não dá para desfazer.</small></div>
       <button class="cta52" data-delgo style="background:#B42318;margin-top:12px" ${S.delBusy ? 'disabled' : ''}>${S.delBusy ? 'Apagando…' : 'Apagar tudo'}</button>
       <button class="ghost" data-delclose style="margin-top:8px">Cancelar</button>
-      <p style="text-align:center;margin:12px 0 0"><small><a href="excluir-conta.html" target="_blank" rel="noopener">Como pedir a exclusão pelo site ou por e-mail</a></small></p></div></div></div>`;
+      <p style="text-align:center;margin:12px 0 0"><small><a href="${window.STORE_MODE ? 'excluir-conta.html?app=play' : 'excluir-conta.html'}" target="_blank" rel="noopener">Como pedir a exclusão pelo site ou por e-mail</a></small></p></div></div></div>`;
   const _renderX = window.render;
   window.render = function () {
     _renderX();

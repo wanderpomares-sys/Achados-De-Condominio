@@ -1959,6 +1959,9 @@
       finishReward(); render();
     };
     window.sponsorCard = function () { return ''; };
+    // o selo "verificado" só existe nos anúncios de demonstração; na versão da loja ele não aparece
+    const _renderV = window.render;
+    window.render = function () { try { (S.posts || []).forEach(p => { p.verified = false; }); } catch (e) {} return _renderV.apply(this, arguments); };
     const noVid = s => String(s).replace(/ ?\((15s|\d+ vídeos?)\)/g, '');
     ['detail', 'feed', 'newPost'].forEach(n => { const o = window[n]; if (typeof o === 'function') window[n] = function () { return noVid(o.apply(this, arguments)); }; });
     const _perfilStore = window.perfil;

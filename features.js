@@ -87,8 +87,6 @@
     document.body.appendChild(o);
     o.addEventListener('click', ev => { if (ev.target.id === 'exchat-new') { o.remove(); const b = document.querySelector('[data-new]'); if (b) b.click(); } else if (ev.target === o || ev.target.id === 'exchat-x') o.remove(); });
   }, true);
-  const _cardEx = window.card;
-  window.card = function (p) { let h = _cardEx(p); return p && p.example ? h.replace('<div class="bot">', '<div class="exbadge">Exemplo</div><div class="bot">') : h; };
   const _detailEx = window.detail;
   window.detail = function () {
     let h = _detailEx(); const p = S.posts.find(x => x.id === S.detail);
@@ -99,7 +97,6 @@
   /* ---------- estilos ---------- */
   const st = document.createElement('style');
   st.textContent = `
-  .exbadge{display:inline-block;background:#E5E7EB;color:#374151;font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px;margin:0 0 4px}
   .bub{background:#FFF1C9;border:2px solid #F59E0B;border-radius:18px;padding:12px;margin:10px 0;color:#12263F;box-shadow:0 2px 10px rgba(245,158,11,.25)}
   .bub.here{background:#D9F6E5;border-color:#16A34A;box-shadow:0 2px 10px rgba(22,163,74,.25)}
   .bub>b{display:block;font-size:14px;margin-bottom:6px}

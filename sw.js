@@ -1,5 +1,6 @@
 /* Service worker mínimo: permite instalar o app e garante que ele sempre busque
    a versão mais nova publicada (revalida no servidor a cada abertura; não guarda cópia antiga). */
+const VERSION='achados-v69-premium-lista-23-12';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

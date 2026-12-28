@@ -15,7 +15,7 @@
   .nav .addbtn span{width:auto!important;height:auto!important;margin:0!important;background:none!important;box-shadow:none!important;font-size:22px!important;border-radius:0}
 
   /* área principal */
-  .app{max-width:1120px!important;margin:0 0 0 calc(232px + max(28px,(100vw - 232px - 1120px)/2))!important;padding:0 0 48px!important;border:0!important;overflow:visible}
+  .app{max-width:min(1120px,calc(100vw - 232px - 56px))!important;margin:0 0 0 calc(232px + max(28px,(100vw - 232px - 1120px)/2))!important;padding:0 0 48px!important;border:0!important;overflow:visible}
   .app.feedpage{display:grid;grid-template-columns:minmax(0,1fr) 310px;column-gap:28px;align-content:start}
   .app.feedpage>*{grid-column:1;min-width:0}
   .app.feedpage>.hdr,.app.feedpage>.top{grid-column:1/-1}
@@ -47,8 +47,8 @@
   .g-box.inv b.t{color:#14532D}
   .g-box .g-btn{min-height:44px;font-size:14.5px}
   .g-copy{background:#fff;border:1.5px solid #BFE8CF!important;color:#14532D}
-  .g-box.app a.g-play{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;background:#16233D;color:#fff;font-weight:800;text-decoration:none;font-size:14.5px}
-  .g-box.app small{display:block;margin-top:8px;color:#5B6B80;font-size:12.5px;line-height:1.4}
+  .g-box.g-get a.g-play{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;background:#16233D;color:#fff;font-weight:800;text-decoration:none;font-size:14.5px}
+  .g-box.g-get small{display:block;margin-top:8px;color:#5B6B80;font-size:12.5px;line-height:1.4}
 
   /* janelas: no centro da tela em vez de subir de baixo */
   .ov{align-items:center}

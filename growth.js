@@ -146,7 +146,7 @@
       '<p>O mural fica bom quando o condomínio inteiro entra. Mande o link no grupo do prédio.</p>' +
       '<button class="g-btn g-wa" data-ginvite="lateral">Convidar pelo WhatsApp</button>' +
       '<button class="g-btn g-copy" data-gcopy>Copiar link do convite</button></div>' +
-      '<div class="g-box app"><b class="t">Leve o Achados no celular</b><p>Receba os anúncios do condomínio e anuncie com foto direto do celular.</p>' +
+      '<div class="g-box g-get"><b class="t">Leve o Achados no celular</b><p>Receba os anúncios do condomínio e anuncie com foto direto do celular.</p>' +
       '<a class="g-play" href="https://play.google.com/store/apps/details?id=br.com.achadosdecondominios.app" target="_blank" rel="noopener">Baixar na Google Play</a>' +
       '<small>No iPhone: abra achadosdecondominios.com.br no Safari, toque em Compartilhar e em Adicionar à Tela de Início.</small></div></aside>';
     return h;

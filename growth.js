@@ -218,4 +218,5 @@
       else if (e.target.id === 'g-close' || e.target === o) o.remove();
     });
   }
+  try { render(); } catch (e) { }
 })();

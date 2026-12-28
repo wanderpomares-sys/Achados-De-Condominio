@@ -213,6 +213,7 @@
     try { if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(function (a) { if (a && a.length) { setDone(); barHide(); } }).catch(function () { }); } catch (e) { }
   }
   function canAsk() {
+    if (!isIOS() && !isAndroid()) return false;   // só celular e tablet (nunca notebook/desktop)
     if (isIOS()) return true;
     if (inApp()) return true;                 // aqui só dá para orientar a abrir no navegador
     if (/Firefox|FxiOS/i.test(UA) && isAndroid()) return true;
